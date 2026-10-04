@@ -1,8 +1,8 @@
 # Simple Shell — Course Project Submission
 
 **Course:** Operating Systems / Systems Programming  
-**Student Name:** [Your Name]  
-**Student ID:** [Your Student ID]  
+**Student Name:** Tarun Tanwar and Parth Sugandh  
+**Student ID:** 2025514 and 2025367
 **Date:** October 4, 2026  
 
 ---
