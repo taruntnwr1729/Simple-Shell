@@ -1,20 +1,4 @@
-/*
- * simple-shell.c  --  SimpleShell: a small Unix shell written from scratch in C
- *
- * Features
- *   - Prompt / read / parse / execute loop (runs until Ctrl-C, Ctrl-D or "exit")
- *   - Runs external commands with arguments via fork() + execvp() + waitpid()
- *   - Arbitrary-length pipelines:  cat a.c | grep print | wc -l
- *   - "history" built-in (only the commands typed at the prompt)
- *   - On termination prints, for every command in the history:
- *       PID(s), start time, duration and exit status
- *   - Small extras so the shell is usable: "cd" and "exit" built-ins
- *
- * Restrictions (by assignment): no quotes / backslashes; tokens are separated
- * by whitespace only.
- *
- * Build:  gcc -Wall -Wextra -o simple-shell simple-shell.c
- */
+/*To run this program just type make in the terminal and ./simple-shell*/
 
 #define _POSIX_C_SOURCE 200809L
 
@@ -32,12 +16,12 @@
 #define MAX_ARGS 128   /* max tokens (incl. NULL terminator) per command   */
 #define MAX_CMDS 32    /* max commands in a single pipeline                */
 
-/* ------------------------------------------------------------------ */
-/*  History bookkeeping                                                */
-/* ------------------------------------------------------------------ */
+
+/*  History bookkeeping */
+
 
 typedef struct {
-    char   *cmd;               /* the command line exactly as typed (trimmed)   */
+    char   *cmd;               /* command line   */
     pid_t   pids[MAX_CMDS];    /* PID of every process forked for this command  */
     int     npids;             /* 0 for built-ins (no process is created)       */
     time_t  start_time;        /* wall-clock time the command was started       */
@@ -92,7 +76,7 @@ static void print_history(FILE *out)
 /* Details for every history entry; printed when the shell terminates. */
 static void print_summary(void)
 {
-    printf("\n=================== Command Execution Summary ===================\n");
+    printf("\n#========= Command Execution Summary ============#\n");
     if (hist_len == 0) {
         printf("(no commands were entered)\n");
         return;
@@ -119,7 +103,7 @@ static void print_summary(void)
         printf("      Duration    : %.6f s\n", e->duration);
         printf("      Exit status : %d\n", e->status);
     }
-    printf("=================================================================\n");
+    printf("##==============================##===================================##\n");
 }
 
 static void free_history(void)
@@ -131,9 +115,9 @@ static void free_history(void)
     hist_len = hist_cap = 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Parsing                                                            */
-/* ------------------------------------------------------------------ */
+
+/*  Parsing 
+
 
 /* Strip leading/trailing whitespace in place; returns pointer into s. */
 static char *trim(char *s)
@@ -199,9 +183,9 @@ static int parse_pipeline(char *line, char *argvs[][MAX_ARGS])
     return n;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Built-ins                                                          */
-/* ------------------------------------------------------------------ */
+/*#################*/
+/*  Built-ins*/
+
 
 enum { BI_NONE = 0, BI_CD, BI_HISTORY, BI_EXIT };
 
@@ -235,9 +219,9 @@ static int builtin_cd(char *argv[])
     return 0;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Launching processes                                                */
-/* ------------------------------------------------------------------ */
+/* --------#######------- */
+/*  Launching processes*/
+
 
 static int status_to_code(int st)
 {
