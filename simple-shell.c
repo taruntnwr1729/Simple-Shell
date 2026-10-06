@@ -116,7 +116,7 @@ static void free_history(void)
 }
 
 
-/*  Parsing 
+/*  Parsing */
 
 
 /* Strip leading/trailing whitespace in place; returns pointer into s. */
@@ -328,9 +328,9 @@ static int launch(char *argvs[][MAX_ARGS], int n, HistEntry *e)
     return ok;
 }
 
-
-/* ##### main loop#####*/
-
+/* ------------------------------------------------------------------ */
+/*  main loop                                                          */
+/* ------------------------------------------------------------------ */
 
 static double elapsed(const struct timespec *a, const struct timespec *b)
 {
