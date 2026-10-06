@@ -16,10 +16,10 @@
 
 ### Member Work Split
 
-* **[Member 1 Tarun Tanwar] (`[2025514]`):** Main shell execution loop, `Ctrl+C` signal handling, history tracking, and calculating command runtimes and summary statistics when exiting.
+* **Tarun Tanwar (`2025514`):** Main shell execution loop, `Ctrl+C` signal handling, history tracking, and calculating command runtimes and summary statistics when exiting.
 
 
-* **[Member 2 Parth Sugandh] (`[2025367]`):** Parsing user inputs and pipeline split (`|`), launching external programs, built-in commands (`cd`, `history`, `exit`), and creating test files (`fib.c`, `helloworld.c`).
+* **Parth Sugandh (`2025367`):** Parsing user inputs and pipeline split (`|`), launching external programs, built-in commands (`cd`, `history`, `exit`), and creating test files (`fib.c`, `helloworld.c`).
 
 
 ---
@@ -51,8 +51,6 @@ The shell operates in a simple loop: it shows a prompt, waits for you to type a 
 * **Pipes:** Connects the output of one program directly into the input of the next using standard Unix pipes.
 
 
-
-
 * **History & Performance Stats:**
 * Every typed command is saved into a history list.
 
@@ -62,25 +60,37 @@ The shell operates in a simple loop: it shows a prompt, waits for you to type a 
 
 ---
 
-## 3. Limitations & Unsupported Features
+### Commands & Features the Shell CANNOT Execute
 
-To keep the shell straightforward and meet assignment rules, the following standard shell features are not included:
+While the prompt's input list is fully supported, the parser and architecture of `simple-shell` impose strict limitations. The following types of commands will **fail, hang, or behave incorrectly**:
 
-* **No Quotes or Backslashes (`"..."`, `'...'`, `\`):**
+#### 1. File Redirection Operators (`>`, `<`, `>>`, `2>`)
 
+* **Example**: `cat fib.c > output.txt` or `grep main < fib.c`
+* **Reason**: The parser lacks detection for `<` or `>`. These symbols are passed as literal arguments to `cat` or `grep`, causing errors like `cat: '>': No such file or directory`.
 
-* **No File Redirection (`>`, `<`):**
-* *Example:* `ls > output.txt`
-* *Reason:* SimpleShell only routes program output between the terminal and pipes, not directly to disk files.
+#### 2. Quoted Strings Containing Spaces
 
+* **Example**: `echo "hello world"` or `grep "int main" fib.c`
+* **Reason**: `strtok_r()` splits strictly on whitespace (` \t\r\n`) without quote awareness. The arguments become `["echo", "\"hello", "world\""]`, printing literal quotes split into separate tokens rather than a single string argument.
 
-* **No Background Jobs (`&`):**
-* *Example:* `./fib 40 &`
-* *Reason:* The shell runs one command line at a time and waits for all processes in that line to finish before showing the next prompt.
+#### 3. Environment Variable Expansion (`$VAR`)
 
+* **Example**: `echo $HOME` or `cd $PATH`
+* **Reason**: No variable expansion step exists. `$HOME` is passed literally as the string `"$HOME"`.
 
+#### 4. Wildcards / File Globbing (`*`, `?`)
 
+* **Example**: `ls *.c` or `rm *.o`
+* **Reason**: Wildcards are not expanded by the shell (globbing is not implemented). `ls` receives `*.c` as a literal filename argument.
 
-* **No Environment Variable Expansion (`$VAR`) or File Wildcards (`*`):**
-* *Example:* `echo $HOME` or `ls *.c`
-* *Reason:* Words are passed directly to programs without converting variable names or expanding wildcard patterns.
+#### 5. Background Execution (`&`)
+
+* **Example**: `./fib 40 &`
+* **Reason**: The shell always waits synchronously (`waitpid`) for all launched child processes to complete.
+
+#### 6. Logical Control & Command Chaining (`&&`, `||`, `;`)
+
+* **Example**: `make && ./helloworld` or `ls ; pwd`
+* **Reason**: Operators like `&&`, `||`, and `;` are not recognized as command separators and are treated as invalid program names or literal arguments.
+
